@@ -1,23 +1,142 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#172724"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Taliesin"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Taliesin · private listening</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css"><script src="player.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1a1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Taliesin">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Taliesin · The Pendragon Cycle</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=portrait1">
+  <script src="access.js?v=portrait1" defer></script>
+  <script src="player.js?v=portrait1" defer></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="./" aria-label="Taliesin player">T<span>PRIVATE LISTENING</span></a><button id="menuButton" class="icon-button" aria-label="Open player menu" aria-haspopup="dialog">···</button></header>
-<main>
-<section class="cover" aria-label="Taliesin by Stephen Lawhead"><div class="cover-lines" aria-hidden="true"></div><p>THE PENDRAGON CYCLE · BOOK ONE</p><h1>Taliesin</h1><span class="rule"></span><p class="author">Stephen Lawhead</p><span class="cover-foot">A FULL-CAST SYNTHETIC READING</span></section>
-<section id="unlockPanel" class="card" hidden><h2>Your private library</h2><p>Use your private listening link, or paste its unlock code. Audio unlocks on this device, not on a server.</p><form id="unlockForm"><label for="unlockCode">Unlock code</label><input id="unlockCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste code or private link"><button class="primary" type="submit">Unlock listening</button></form><p id="unlockError" class="error" role="alert"></p></section>
-<section class="now" aria-label="Audio player"><p id="partName" class="eyebrow">YOUR AUDIOBOOK</p><div class="chapter-heading"><h2 id="chapterTitle">Loading library…</h2><button id="chaptersButton" class="text-button" aria-haspopup="dialog">Chapters <span aria-hidden="true">☷</span></button></div><p id="status" class="status" role="status" aria-live="polite">Checking the recording.</p>
-<label class="sr-only" for="seek">Position in chapter</label><input id="seek" class="seek" type="range" min="0" max="100" step="0.1" value="0" disabled><div class="times"><span id="elapsed">0:00</span><span id="remaining">−0:00</span></div>
-<div class="controls"><button id="previous" class="small-control" aria-label="Previous chapter" disabled>│◀</button><button id="rewind" class="seek-control" aria-label="Rewind 10 seconds; hold to rewind" disabled><span aria-hidden="true">↶</span><small>10</small></button><button id="play" class="play" aria-label="Play" disabled><span id="playSymbol" aria-hidden="true">▶</span></button><button id="forward" class="seek-control" aria-label="Forward 10 seconds; hold to fast-forward" disabled><span aria-hidden="true">↷</span><small>10</small></button><button id="next" class="small-control" aria-label="Next chapter" disabled>▶│</button></div>
-<p class="control-help">Tap to skip 10 seconds. Hold to scrub.</p><div class="listening-info"><span id="quality">Original-speed listening · 1×</span><button id="saveCurrent" class="text-button" disabled>Save offline ↓</button></div><p id="wholeProgress" class="whole-progress"></p><audio id="audio" preload="auto" playsinline></audio></section>
-<section class="install-hint" id="installHint"><strong>Keep this on your iPhone.</strong><p>In Safari, open Share → Add to Home Screen. Leave “Open as Web App” on.</p></section>
-</main>
-<dialog id="chapterDialog"><div class="dialog-top"><h2>Chapters</h2><button class="icon-button close" aria-label="Close chapters">×</button></div><p id="librarySummary" class="muted"></p><div class="part-tabs" role="group" aria-label="Filter chapters"><button data-part="all" aria-pressed="true">All</button><button data-part="1" aria-pressed="false">Part 1</button><button data-part="2" aria-pressed="false">Part 2</button><button data-part="3" aria-pressed="false">Part 3</button></div><div id="chapterList" class="chapter-list"></div></dialog>
-<dialog id="menuDialog"><div class="dialog-top"><h2>Your player</h2><button class="icon-button close" aria-label="Close menu">×</button></div><button id="saveAll" class="menu-item"><strong>Save available chapters offline</strong><span>Keep this app open until all chapters finish saving.</span></button><button id="cancelSave" class="menu-item" hidden>Cancel offline saving</button><p id="downloadStatus" class="muted" role="status"></p><button id="downloadCurrent" class="menu-item"><strong>Save this chapter as an MP3</strong><span>Export the full-quality file from the player.</span></button><button id="restartChapter" class="menu-item"><strong>Restart this chapter</strong><span>Go back to its beginning.</span></button><button id="clearOffline" class="menu-item"><strong>Remove saved audio</strong><span>Free device space without losing your place.</span></button><button id="lockPlayer" class="menu-item"><strong>Lock this device</strong><span>Your private link or code will be needed again.</span></button><div class="about"><h3>About this reading</h3><p>Distinct synthetic character voices, separate narration and scene sound effects. Songs are spoken. Some minor roles share a voice.</p><p id="encodingNote">Audio details appear when the catalog is ready.</p><p>The player and encrypted files are publicly hosted. Your private link unlocks them locally. Anyone with that link can listen. No analytics or external audio service is used.</p><p>Safari may clear offline storage when device space is low. Background playback and chapter transitions also depend on iOS.</p><p>Adding to the Home Screen can create separate app storage. Paste your unlock code once in the installed app if asked.</p></div></dialog>
-<div id="toast" class="toast" role="status" hidden></div>
-</body></html>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 8h2"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5Z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 12h.01M12 12h.01M20 12h.01" stroke-width="3.6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M19 4 7 12l12 8Z"/><path d="M5 4v16" stroke-width="2.8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 32 32"><path d="M10 2 5 7l6 3M6 7a13 13 0 1 1-2.6 13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4Q6.5 2 8 3l13 8q1.5 1 0 2L8 21q-1.5 1-1.5-1Z" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.3 7M4 4v6h6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2a9 9 0 1 0 10.8 10.8ZM18 2v6m-3-3h6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-16v12m5-8v4"/></symbol>
+</svg>
+<div class="viewport">
+  <main class="gated">
+    <header>
+      <button id="marksButton" class="icon" aria-label="Bookmarks" aria-haspopup="dialog"><svg><use href="#i-mark"/></svg></button>
+      <h1><svg><use href="#i-wave"/></svg><span id="heading">Now playing</span></h1>
+      <button id="menuButton" class="icon" aria-label="More options" aria-haspopup="dialog"><svg><use href="#i-more"/></svg></button>
+    </header>
+    <div class="art"><img src="cover.webp" alt="Taliesin by Stephen Lawhead" width="960" height="960" fetchpriority="high"></div>
+    <section id="startup" class="gate"><p role="status" id="startMessage">Opening your library…</p><button id="reload" hidden>Try again</button></section>
+    <section id="unlockPanel" class="gate" hidden>
+      <h2 id="linkTitle">Private listening</h2>
+      <p id="linkHelp">Open your private link once on this device. Then you can use a four-digit PIN.</p>
+      <form id="unlockForm">
+        <input id="unlockCode" aria-label="Private link or code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Private link or code" required>
+        <button type="submit" class="primary">Unlock audiobook</button>
+      </form>
+      <p id="unlockError" class="error" role="alert"></p>
+      <button id="backToPlayer" hidden>Back to player</button>
+    </section>
+    <section id="pinPanel" class="gate" hidden>
+      <h2 id="pinTitle">Set a listening PIN</h2>
+      <p id="pinHelp">Use four digits to unlock this player on this device.</p>
+      <form id="pinForm">
+        <input id="pin" aria-label="Four-digit PIN" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••">
+        <label id="hintChoice"><input type="checkbox" id="useHint" checked> Show “Same as PC” as my hint</label>
+        <button id="pinAction" type="submit" class="primary">Save PIN</button>
+      </form>
+      <p id="pinError" class="error" role="alert"></p>
+      <button id="skipPin">Maybe later</button>
+    </section>
+    <section id="player" hidden aria-label="Audio player">
+      <div class="now">
+        <p id="partName"></p>
+        <h2 id="chapterTitle"></h2>
+        <p id="status" role="status"></p>
+        <p id="wholeProgress"></p>
+      </div>
+      <div class="timeline">
+        <input id="seek" aria-label="Position in chapter" type="range" min="0" max="100" step="0.1" value="0" disabled>
+        <div class="times"><span id="elapsed">0:00</span><span id="remaining">−0:00</span></div>
+      </div>
+      <div class="controls">
+        <button id="previous" aria-label="Previous chapter" disabled><svg><use href="#i-prev"/></svg></button>
+        <button id="rewind" class="skip" aria-label="Back 10 seconds, hold to rewind" disabled><svg><use href="#i-back"/></svg>10</button>
+        <button id="play" aria-label="Play" disabled><svg><use id="playSymbol" href="#i-play"/></svg></button>
+        <button id="forward" class="skip" aria-label="Forward 10 seconds, hold to fast-forward" disabled><svg class="flip"><use href="#i-back"/></svg>10</button>
+        <button id="next" aria-label="Next chapter" disabled><svg class="flip"><use href="#i-prev"/></svg></button>
+      </div>
+      <div class="starts">
+        <button id="startBook"><svg><use href="#i-book"/></svg>Start book</button>
+        <button id="restartChapter"><svg><use href="#i-restart"/></svg>Restart chapter</button>
+      </div>
+      <nav aria-label="Listening tools">
+        <button id="chaptersButton" aria-haspopup="dialog"><svg><use href="#i-list"/></svg>Chapters</button>
+        <button id="speedButton" aria-haspopup="dialog"><b id="rate">1×</b>Speed</button>
+        <button id="sleepButton" aria-haspopup="dialog"><svg><use href="#i-moon"/></svg><span id="timer">Sleep</span></button>
+        <button id="saveCurrent" disabled><svg><use id="saveSymbol" href="#i-save"/></svg><span id="saveLabel">Save offline</span></button>
+      </nav>
+    </section>
+    <audio id="audio" preload="auto" playsinline></audio>
+  </main>
+  <div id="toast" role="status" hidden><span></span><button id="undo" hidden>Undo</button></div>
+</div>
+<dialog id="chapterDialog" aria-labelledby="chaptersTitle">
+  <div class="sheet">
+    <div class="dialog-top"><h2 id="chaptersTitle">Chapters</h2><button class="icon close" aria-label="Close chapters"><svg><use href="#i-close"/></svg></button></div>
+    <p id="librarySummary"></p>
+    <div class="part-tabs" role="group" aria-label="Filter chapters">
+      <button data-part="all" aria-pressed="true">All</button><button data-part="1">Part 1</button><button data-part="2">Part 2</button><button data-part="3">Part 3</button>
+    </div>
+    <div id="chapterList" class="scroll"></div>
+  </div>
+</dialog>
+<dialog id="menuDialog" aria-labelledby="menuTitle">
+  <div class="sheet">
+    <div class="dialog-top"><h2 id="menuTitle">More options</h2><button class="icon close" aria-label="Close menu"><svg><use href="#i-close"/></svg></button></div>
+    <div class="scroll">
+      <button id="setupPin">Set listening PIN</button>
+      <button id="lockPlayer">Lock player</button>
+      <button id="addLink">Add a private link<small id="coverage"></small></button>
+      <button id="saveAll">Save book offline<small id="offlineSummary"></small></button>
+      <button id="cancelSave" hidden>Stop saving</button>
+      <p id="downloadStatus" role="status"></p>
+      <button id="downloadCurrent">Export chapter as MP3</button>
+      <button id="clearOffline">Remove offline audio</button>
+      <details><summary>About this reading</summary>
+        <p>Taliesin by Stephen Lawhead · The Pendragon Cycle, book one. A full-cast synthetic reading with scene effects.</p>
+        <p id="encodingNote"></p>
+        <p>Hold either 10-second button to scrub. Your place, bookmarks, PIN and private links stay on this device. Keep the links for a new device or if browser storage is cleared.</p>
+        <p>For an iPhone Home Screen app, use Share → Add to Home Screen in Safari. It may have separate storage. Keep the app open while saving. iOS can evict downloads or interrupt background playback.</p>
+        <button id="forget">Forget access on this device</button>
+      </details>
+    </div>
+  </div>
+</dialog>
+<dialog id="toolDialog" aria-labelledby="toolTitle">
+  <div class="sheet">
+    <div class="dialog-top"><h2 id="toolTitle"></h2><button class="icon close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <div id="choices" class="scroll"></div>
+  </div>
+</dialog>
+<div id="turn" role="status">Hold your phone upright</div>
+</body>
+</html>

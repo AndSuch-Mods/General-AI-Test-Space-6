@@ -1,12 +1,57 @@
 'use strict';
-const SHELL='taliesin-shell-complete-layered-v1';
-const ROOT=new URL('./',self.location.href).href;
-const ASSETS=['./','index.html','styles.css','player.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','vault.json','vault-v5.json','vault-v6.json','vault-archive.json','catalog.json'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(ASSETS.map(p=>new URL(p,ROOT).href))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('taliesin-shell-')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.href.startsWith(ROOT))return;
- if(u.pathname.includes('/audio-v2/'))return;
- if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(async r=>{if(r.ok){const c=await caches.open(SHELL);await c.put(new URL('index.html',ROOT),r.clone());}return r;}).catch(()=>caches.match(new URL('index.html',ROOT).href)));return;}
- if(ASSETS.some(p=>new URL(p,ROOT).pathname===u.pathname))e.respondWith(fetch(e.request).then(async r=>{if(r.ok){const c=await caches.open(SHELL);await c.put(e.request,r.clone());}return r;}).catch(()=>caches.match(e.request)));
+
+const SHELL = 'taliesin-shell-portrait1';
+const ROOT = new URL('./',self.location.href);
+const url = path => new URL(path,ROOT).href;
+const index = url('index.html');
+const data = ['catalog.json','vault.json','vault-v5.json','vault-v6.json','vault-archive.json'].map(url);
+const shell = [
+  'index.html','styles.css?v=portrait1','player.js?v=portrait1','access.js?v=portrait1',
+  'manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','cover.webp'
+].map(url);
+
+// Install a complete edition before replacing the previous offline UI. Chapter
+// caches belong to the player and survive both app and catalog updates.
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache = await caches.open(SHELL);
+  await cache.addAll([...shell,...data].map(href=>new Request(href,{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const name of await caches.keys()) {
+    if(name.startsWith('taliesin-shell-') && name!==SHELL)await caches.delete(name);
+  }
+  await self.clients.claim();
+})()));
+
+async function refresh(request,key) {
+  const cache = await caches.open(SHELL);
+  try {
+    const response = await fetch(request);
+    if(response.ok) {
+      if(data.includes(key)) {
+        const payload = await response.clone().json();
+        if(key===data[0] ? payload.version!==2 || !payload.tracks?.length : !payload.proof)throw Error('Incomplete catalog');
+        await cache.put(key,response.clone()).catch(()=>{});
+      }
+      return response;
+    }
+    return (await cache.match(key)) || response;
+  } catch(e) {
+    const cached = await cache.match(key);
+    if(cached)return cached;
+    throw e;
+  }
+}
+
+self.addEventListener('fetch',event=>{
+  const request = event.request;
+  if(request.method!=='GET' || !request.url.startsWith(ROOT.href))return;
+  if(request.mode==='navigate') {
+    event.respondWith(refresh(request,index));
+  } else if(data.includes(request.url)) {
+    event.respondWith(refresh(request,request.url));
+  } else if(shell.includes(request.url)) {
+    event.respondWith(caches.open(SHELL).then(async cache=>(await cache.match(request)) || fetch(request)));
+  }
 });

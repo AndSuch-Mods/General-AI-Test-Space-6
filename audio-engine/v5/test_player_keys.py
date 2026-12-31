@@ -14,7 +14,55 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
-REPORT = Path('/tmp/player-key-tests.json')
+REPORT = Path(tempfile.gettempdir()) / 'player-key-tests.json'
+
+
+def check_portrait_player(page):
+    """Keep real transport, recovery and storage in the loop, using disposable media."""
+    button = lambda name: page.locator('#' + name)
+    audio = button('audio')
+    audio.evaluate('a => {a.pause(); a.currentTime=31}')
+    button('marksButton').click()
+    page.locator('#choices button').first.click()
+    button('restartChapter').click()
+    assert audio.evaluate('a=>a.currentTime') < 0.2
+    button('undo').click()
+    assert 30 <= audio.evaluate('a=>a.currentTime') <= 32
+    button('startBook').click()
+    expect(button('chapterTitle')).to_have_text('Chapter 1')
+    expect(button('seek')).to_be_enabled()
+    assert audio.evaluate('a=>a.currentTime') < 0.2
+    button('undo').click()
+    expect(button('chapterTitle')).to_have_text('Chapter 2')
+    expect(button('seek')).to_be_enabled()
+    assert 30 <= audio.evaluate('a=>a.currentTime') <= 32
+    button('speedButton').click()
+    page.locator('#choices').get_by_text('1.25×').click()
+    expect(audio).to_have_js_property('playbackRate', 1.25)
+    for w, h, top, bottom in [(320, 568, 0, 0), (390, 720, 0, 0), (402, 874, 62, 34)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        page.evaluate("""([top,bottom])=>{
+            const root=document.documentElement.style;
+            root.setProperty('--top',top+'px');
+            root.setProperty('--bottom',bottom+'px');
+        }""", [top, bottom])
+        assert page.locator('.viewport').evaluate(
+            'v=>v.scrollHeight<=v.clientHeight+1 && v.scrollWidth<=v.clientWidth+1')
+        assert button('saveCurrent').bounding_box()['y'] + button('saveCurrent').bounding_box()['height'] <= h-bottom
+    button('menuButton').click()
+    button('setupPin').click()
+    pin = str(int.from_bytes(os.urandom(2), 'big') % 10000).zfill(4)
+    for _ in range(2):
+        button('pin').fill(pin)
+        button('pinAction').click()
+    button('menuButton').click()
+    button('lockPlayer').click()
+    expect(button('pinHelp')).to_contain_text('Same as PC')
+    button('pin').fill(str((int(pin)+1) % 10000).zfill(4))
+    button('pinAction').click()
+    expect(button('pinError')).to_contain_text('Incorrect')
+    expect(button('player')).to_be_hidden()
+    return pin
 
 
 def main():
@@ -110,6 +158,14 @@ def main():
                         expect(page.locator('#chapterTitle')).to_have_text('Chapter 2')
                         expect(page.locator('#play')).to_be_enabled(timeout=30000)
                         result[stage] = True
+                        stage = 'portrait_restart_undo_and_pin'
+                        pin = check_portrait_player(page)
+                        result[stage] = True
+                        stage = 'unlock_saved_keys'
+                        page.locator('#pin').fill(pin)
+                        page.locator('#pinAction').click()
+                        expect(page.locator('#seek')).to_be_enabled(timeout=30000)
+                        result[stage] = True
                         stage = 'offline_save'
                         page.locator('#saveCurrent').click()
                         expect(page.locator('#downloadStatus')).to_contain_text('This chapter is saved', timeout=30000)
@@ -124,8 +180,11 @@ def main():
                         page.reload()
                         expect(page.locator('#play')).to_be_enabled(timeout=30000)
                         expect(page.locator('#chapterTitle')).to_have_text('Chapter 2')
-                        page.locator('#play').click()
+                        expect(page.locator('#audio')).to_have_js_property('playbackRate', 1.25)
+                        page.locator('#marksButton').click()
+                        page.locator('.mark button').first.click()
                         expect(page.locator('#audio')).to_have_js_property('paused', False)
+                        assert 30 <= page.locator('#audio').evaluate('a=>a.currentTime') <= 34
                         result[stage] = True
                         assert not errors, errors
                         result['passed'] = True
