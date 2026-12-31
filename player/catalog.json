@@ -19,42 +19,42 @@
       "title": "Title and opening verse",
       "duration": 65.232,
       "bytes": 783247,
-      "sha256": "4a2ff2f3ba59ca6a2057e781663a337eb9df4049bcf17564d77a8fa11961912b",
+      "sha256": "b6862e2d40ea095f072cf9d9c45ad81dcfb98c996ec5c0eae1a25c74863d0c07",
       "chunks": [
         {
-          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0000.bin",
+          "src": "audio-v2/b0-c00-b6862e2d40ea095f/0000.bin",
           "bytes": 196608,
-          "sha256": "87583fa7eba8548cee07055b171659435015415b93d507ce4211beaa1a63479f"
+          "sha256": "aa99e93701c29b7fa616b924c99fc7b90363f66e272c0092f55d984ce6a88249"
         },
         {
-          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0001.bin",
+          "src": "audio-v2/b0-c00-b6862e2d40ea095f/0001.bin",
           "bytes": 196608,
-          "sha256": "b2412d3e288dc9159411cbac00845a4c298c595a138a3487c80f619b87438ca7"
+          "sha256": "0fd288e0b9b7b9a6ca9f2bf4e5f6ec4dfb68b30b1c337c0a638255a71b2892b0"
         },
         {
-          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0002.bin",
+          "src": "audio-v2/b0-c00-b6862e2d40ea095f/0002.bin",
           "bytes": 196608,
-          "sha256": "4e9348da59c9d63d6423e9f48f424a6ebc15604012a813d65873741bc1a2b18e"
+          "sha256": "c9c3b0ffec294e43dc1b36032aabdd137cf26712ac8822495072b2ad99a7e54b"
         },
         {
-          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0003.bin",
+          "src": "audio-v2/b0-c00-b6862e2d40ea095f/0003.bin",
           "bytes": 193423,
-          "sha256": "a36bfaafeef0381a95f14c0a57a90a1bfdb406e2b28f7b4e827cb1fcf71cf1eb"
+          "sha256": "4ba92db9170c6d761da08f6b4202e5d2604d73a87351b86b39c31d455c694311"
         }
       ],
-      "segments": 6,
+      "segments": 5,
       "sample_rate": 48000,
       "bit_rate": 96000,
       "channels": 2,
       "key_id": "private-archive-v1",
       "verified": true,
-      "mp3_sha256": "5c6a36ad339552eba90bed7d37b1635023060a0fdfecb62bc9b9384fd7e85cca",
+      "mp3_sha256": "1412a4786cf9b91e1b88ebb7a220a71b0fd8db2a437c4ead7a0565815030a5f9",
       "full_decode_pass": true,
       "reassembly_byte_exact": true,
       "sound_events": 7,
       "ambience_intervals": 1,
       "origin": "theatrical-2026-12",
-      "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/joined.bin"
+      "src": "audio-v2/b0-c00-b6862e2d40ea095f/joined.bin"
     },
     {
       "id": "b1-c01",
