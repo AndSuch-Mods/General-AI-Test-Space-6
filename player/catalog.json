@@ -6,9 +6,9 @@
   "complete": true,
   "expected_tracks": 49,
   "published_tracks": 49,
-  "total_duration": 62620.864488,
-  "total_bytes": 751469296,
-  "encoding_note": "96 kbps stereo MP3. The opening and Chapter 1 use 48 kHz masters. Chapters 2–48 use 22,050 Hz masters. Encrypted pieces reassemble before playback.",
+  "total_duration": 62751.182039,
+  "total_bytes": 753033037,
+  "encoding_note": "96 kbps stereo MP3. The opening and Chapters 1–2 use 48 kHz masters. Chapters 3–48 use 22,050 Hz masters. Encrypted pieces reassemble before playback.",
   "tracks": [
     {
       "id": "b0-c00",
@@ -219,57 +219,170 @@
       "chapter": 2,
       "part": "A Gift of Jade",
       "title": "Chapter 2",
-      "duration": 1583.882449,
-      "bytes": 19006975,
-      "sha256": "522b50e4f5176bf9b67f94411ba7774ced17f11e0b359797b1455ba66da4598c",
+      "duration": 1714.2,
+      "bytes": 20570716,
+      "sha256": "9024155ff3bae76d5dee1fb7fbe6729ecf92d1f5b7c41d36204ecb188e17003d",
       "chunks": [
         {
-          "src": "audio-v2/b1-c02-522b50e4f5176bf9/0000.bin",
-          "bytes": 4000000,
-          "sha256": "ef1fb20c24153621df8f92e8a4ef22e2b29ad297eb8590c0ad7b53dc1b7961a4"
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0000.bin",
+          "bytes": 720000,
+          "sha256": "36aefe079c2f9b2fb6514a22fb2cf22bde0bfb15fc31d109a9e3a22c4ac2ebb6"
         },
         {
-          "src": "audio-v2/b1-c02-522b50e4f5176bf9/0001.bin",
-          "bytes": 4000000,
-          "sha256": "9ccba4eaba6244803bf45f49c0a857ef9afab51de53b606a395626ef639da1e6"
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0001.bin",
+          "bytes": 720000,
+          "sha256": "59453a65acac006f1467e9e36e2c2ce865e351371340696358b89a0054c5bc97"
         },
         {
-          "src": "audio-v2/b1-c02-522b50e4f5176bf9/0002.bin",
-          "bytes": 4000000,
-          "sha256": "405d565151fd81dcf401b7f943778944b4a23ef4f23716a897e7a76af3d10894"
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0002.bin",
+          "bytes": 720000,
+          "sha256": "54031cb8af97930afe7ad7cc703e90555d4dc93284c13f7f83f5fe54d87e8694"
         },
         {
-          "src": "audio-v2/b1-c02-522b50e4f5176bf9/0003.bin",
-          "bytes": 4000000,
-          "sha256": "e22f34a2929feb2a9a610fdde2c0518bb97d25f4c3905018010170825b271154"
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0003.bin",
+          "bytes": 720000,
+          "sha256": "3b80819ac98d7b40b5e708d02b4470792282b2eda8557e164769f7e63406a27c"
         },
         {
-          "src": "audio-v2/b1-c02-522b50e4f5176bf9/0004.bin",
-          "bytes": 3006975,
-          "sha256": "c3b76bec378ee8b5ec87b29314fff4b8ecbcbcdeedf2591e2aee28f724c96a6c"
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0004.bin",
+          "bytes": 720000,
+          "sha256": "de15a82fee8b0badc7965a706e9d49ff853e5c65a44e00ff30f495cae4aaf402"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0005.bin",
+          "bytes": 720000,
+          "sha256": "d8c9e424fcdbdbf2a8169c6a22429e3f789b40c354d29a826e55e5c9d6cf5e33"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0006.bin",
+          "bytes": 720000,
+          "sha256": "b691a4c37c136f7fc55dbd779bc84609b09996e6eb952cb90996d6f3cabf10d1"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0007.bin",
+          "bytes": 720000,
+          "sha256": "f4cc1fd5bf5f3c76f12cdab41127e8d3936e3161fec30bc52499194fbf0cb9e2"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0008.bin",
+          "bytes": 720000,
+          "sha256": "3bf7fd50a8ae3fddcdc9a0b77eba6c7e1fc3b084789263b5e8b7e478dccb9b76"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0009.bin",
+          "bytes": 720000,
+          "sha256": "4f18875a29d6b7566193308a3087c5e26a39e8c46e3989534ae427991b576389"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0010.bin",
+          "bytes": 720000,
+          "sha256": "719002fbe4c6b1e9dd3a1bdfdbc54a36dece956c3362c7497040fbff83e0b84f"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0011.bin",
+          "bytes": 720000,
+          "sha256": "b1e510ac72cb9e8253fb818cd8b9d8dc6a236589b51d5f4e7e7b121e503e7b2d"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0012.bin",
+          "bytes": 720000,
+          "sha256": "fdd2588f521ca91226e6e9eb916b857e32f4bb8e044183c8c06bdc1f44679a63"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0013.bin",
+          "bytes": 720000,
+          "sha256": "50a215493d04df9c5202e94fb701b604986bc8fc5c6dbb7391184396d571d672"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0014.bin",
+          "bytes": 720000,
+          "sha256": "2086c245df4364929717c01f69622d27f385e548afcb7dcc117a8c49aa66d516"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0015.bin",
+          "bytes": 720000,
+          "sha256": "3599402341dccc32ad69355c7bbd4fc810c1f819d0aa33923921228661453a75"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0016.bin",
+          "bytes": 720000,
+          "sha256": "65bab8d9f68565d1c1894bff1653500fb47774895bec24b4c06e5154fc1c17b5"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0017.bin",
+          "bytes": 720000,
+          "sha256": "cdaa069354b54e9d32af7410b5e6f5716c6632a34c803ebc6ec55942f8904e58"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0018.bin",
+          "bytes": 720000,
+          "sha256": "5de3a525637fcb1edfa73906f611a3c2edff5d55cb3bb680a957554d90f60e94"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0019.bin",
+          "bytes": 720000,
+          "sha256": "504d00c2fddd15b13692db5ed67a9bfdb4ee8635182760bb93dc868c20501b88"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0020.bin",
+          "bytes": 720000,
+          "sha256": "4ad670342e48502873a707f6d1c982b114b00ef5aff12f917a45025ee9cb418b"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0021.bin",
+          "bytes": 720000,
+          "sha256": "2b1dc9c75f30739841775c6cf86953a32749891184342464aeb5d8c4f4e69a3c"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0022.bin",
+          "bytes": 720000,
+          "sha256": "0052fbaeec0864de0a89b08946db340e48a68221956da319176a32c30831b348"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0023.bin",
+          "bytes": 720000,
+          "sha256": "499340be9238717d2617f9dfa9111298eb6cfbfc1bc6f4293b6513d8e404e238"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0024.bin",
+          "bytes": 720000,
+          "sha256": "be61273f1d5c4b3e26c196cd8dfda6a910b9d9ab158ac99f642a3303a73c7b9c"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0025.bin",
+          "bytes": 720000,
+          "sha256": "689f7fe420efd225f67c619f7fa55370e66ed363a2a91e61f094b3afdefa08b3"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0026.bin",
+          "bytes": 720000,
+          "sha256": "196ad400e50ccaf671a16df20a77eea57b1a500030757148b6cfc992765c7054"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0027.bin",
+          "bytes": 720000,
+          "sha256": "9988c7d9d0dcb250a7e56433ad7f941d1bdb8271e89d03cacb5cc31972780b0d"
+        },
+        {
+          "src": "audio-v2/b1-c02-9024155ff3bae76d/0028.bin",
+          "bytes": 410716,
+          "sha256": "e02dd8a1cf68310b9f1bb217847eb4b374d712abfa7dde1d7177b49204b1cfdf"
         }
       ],
-      "segments": 252,
-      "sample_rate": 22050,
+      "segments": 232,
+      "missing_speech_segments": 27,
+      "partial_speech_segments": 1,
+      "sample_rate": 48000,
       "bit_rate": 96000,
       "channels": 2,
+      "key_id": "private-archive-v1",
       "verified": true,
-      "mp3_sha256": "62e70e2244e80acc56da55d79e3b3ba23593f4eaf046e6a6944f18340b3f96d7",
+      "mp3_sha256": "a01c748128042bc6ef58d9f1c186aeedd76abb457134bac84daffb8c537d0080",
       "full_decode_pass": true,
       "reassembly_byte_exact": true,
-      "sound_events": 6,
-      "ambience_intervals": 4,
-      "key_id": "sequential-v5",
-      "source_sha256": "707254842a0c590201adb29f0f07cc39501f001c031a58f3d850728a4265bcc5",
-      "recipe_sha256": "78e7c8b5dcedefe6c7fd366916901d95fba801df7cfbfd400cc278ab6d3de320",
-      "speech_segments_verified": 252,
-      "origin": "preserved_player",
-      "preserved_from_commit": "673e7c0a2f012e176f7ac3226b1c0e76bbc3d09f",
-      "cipher_readback_pass": true,
-      "source_segment_count_matches": true,
-      "decode_verification_origin": "existing published record",
-      "native_master_status": "not required to preserve existing MP3",
-      "src": "audio-v2/b1-c02-522b50e4f5176bf9/joined.bin"
+      "sound_events": 426,
+      "origin": "theatrical-2026-12",
+      "src": "audio-v2/b1-c02-9024155ff3bae76d/joined.bin"
     },
     {
       "id": "b1-c03",
