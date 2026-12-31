@@ -1,7 +1,7 @@
 'use strict';
 
 // The existing non-exportable audio keys stay in their original IndexedDB slots.
-// The PIN gates the player on this device. It never derives a chapter key.
+// A saved recording needs no further sign-in, including offline launches.
 const device = (() => {
   const NS = 'taliesin-v3';
   const encode = value => new TextEncoder().encode(value);
@@ -12,7 +12,6 @@ const device = (() => {
     legacy: 'vault.json'
   };
   const decode = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-  const random = () => crypto.getRandomValues(new Uint8Array(16));
   let opening;
   function database() {
     if (!opening) opening = new Promise((resolve,reject) => {
@@ -53,11 +52,24 @@ const device = (() => {
     return result;
   }
 
-  async function verifyLink(value) {
-    const fragment = value.includes('#') ? value.slice(value.indexOf('#')+1) : '';
-    const params = new URLSearchParams(fragment);
-    const code = params.get('k') || value.trim();
-    if (!/^[A-Za-z0-9_-]{43}$/.test(code)) throw Error('Enter the full private link or its 43-character code.');
+  // Accept a complete link, a group of pasted links, or a legacy link fragment.
+  // Verification happens in memory. Only non-exportable CryptoKeys are persisted.
+  function parseLinks(value) {
+    const entries = new Map();
+    for (const part of value.trim().split(/\s+/)) {
+      const fragment = part.includes('#') ? part.slice(part.indexOf('#')+1) : '';
+      const params = new URLSearchParams(fragment);
+      const codes = fragment ? params.getAll('k') : [part];
+      for (const code of codes) {
+        if (/^[A-Za-z0-9_-]{43}$/.test(code)) entries.set(code,params.get('t'));
+      }
+    }
+    if (!entries.size) throw Error('Copy the full listening link, then paste it here.');
+    if (entries.size > 8) throw Error('Paste up to eight listening links together.');
+    return entries;
+  }
+
+  async function verifyLink(code) {
     const key = await crypto.subtle.importKey('raw',decode(code),'AES-GCM',false,['decrypt']);
     let missing = false;
     for (const [matched,file] of Object.entries(vaults)) {
@@ -71,55 +83,23 @@ const device = (() => {
         const text = await crypto.subtle.decrypt({
           name:'AES-GCM',iv:proof.slice(0,12),additionalData:encode('Taliesin:v2:unlock')
         },key,proof.slice(12));
-        if (new TextDecoder().decode(text)==='Taliesin private player') return {matched,key,preferred:params.get('t')};
+        if (new TextDecoder().decode(text)==='Taliesin private player') return {matched,key};
       } catch { /* Each edition has its own proof. */ }
     }
     throw Error(missing ? 'Some links could not be checked. Reconnect and try again.' : 'This link doesn’t match the recordings.');
   }
 
-  async function verifier(pin,salt) {
-    const input = await crypto.subtle.importKey('raw',encode(pin),'PBKDF2',false,['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({name:'PBKDF2',salt,hash:'SHA-256',iterations:600000}, input,256);
-    return new Uint8Array(bits);
-  }
-  function session(id) {
+  // Forget only the retired UI setting. The audio slots and downloads are independent.
+  async function cleanUp() {
     try {
-      if (id) sessionStorage.setItem(NS+'-session',id);
-      return sessionStorage.getItem(NS+'-session');
-    } catch { return null; }
+      sessionStorage.removeItem(NS+'-session');
+      localStorage.removeItem(NS+'-offered');
+    } catch {}
+    const old = await settings(['listening-pin']);
+    if (old['listening-pin']) await write({'listening-pin':null});
   }
-  async function profile() { return (await settings(['listening-pin']))['listening-pin']; }
-  async function setPin(pin,hint) {
-    const salt = random();
-    const record = {salt,hint,check:await verifier(pin,salt),session:String(random())};
-    await write({'listening-pin':record});
-    session(record.session);
-    return record;
-  }
-  async function lock() {
-    const record = await profile();
-    if (!record) throw Error('Set your listening PIN first.');
-    await write({'listening-pin':{...record,session:String(random())}});
-  }
-  async function checkPin(pin) {
-    const record = await profile();
-    if (!record) throw Error('This device has no saved PIN.');
-    if (record.until > Date.now()) throw Error('Please wait a moment before trying again.');
-    const result = await verifier(pin, record.salt);
-    if (!result.every((byte,i) => byte===record.check[i])) {
-      record.misses = (record.misses||0)+1;
-      record.until = Date.now() + (record.misses>=5 ? 30000 : 0);
-      await write({'listening-pin':record});
-      throw Error(record.misses>=5 ? 'Try again in 30 seconds.' : 'Incorrect PIN. Try again.');
-    }
-    record.misses=record.until=0;
-    await write({'listening-pin':record});
-    session(record.session);
-  }
-
   return {
-    keys,verifyLink,profile,lock,setPin,checkPin,
-    locked: record => record && session()!==record.session,
+    keys, parseLinks, verifyLink, cleanUp,
     save: keys => write({'keys-v5':keys,...(keys.legacy ? {key:keys.legacy} : {})}),
     forget: () => write({'listening-pin':null,'key':null,'keys-v5':null}),
   };

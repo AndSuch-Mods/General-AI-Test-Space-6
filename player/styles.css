@@ -109,12 +109,9 @@ main.gated #marksButton,main.gated #menuButton { display:none }
 .gate form { display:grid; gap:12px; margin-top:8px }
 .gate p { font-size:.94rem; line-height:1.45 }
 .gate button { color:var(--gold) }
-.gate input:not([type=checkbox]),.gate .primary {
+.gate input,.gate .primary {
   background:#ffffff09; border:1px solid #ffffff38; border-radius:14px; height:52px; text-align:center; padding-inline:12px; width:100%; min-width:0;
 }
-#pin { font-size:1.5rem; letter-spacing:.65em; text-indent:.65em }
-#hintChoice { font-size:.87rem; color:var(--muted); display:flex; align-items:center; gap:6px; justify-content:center; min-height:30px }
-#useHint { accent-color:var(--gold); width:17px; height:17px }
 .gate .primary { background:var(--gold); font-weight:650; color:var(--bg); border:none }
 #toast {
   position:fixed; top:calc(72px + var(--top)); left:50%; transform:translateX(-50%);

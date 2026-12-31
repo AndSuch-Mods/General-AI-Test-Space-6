@@ -49,20 +49,35 @@ def check_portrait_player(page):
         assert page.locator('.viewport').evaluate(
             'v=>v.scrollHeight<=v.clientHeight+1 && v.scrollWidth<=v.clientWidth+1')
         assert button('saveCurrent').bounding_box()['y'] + button('saveCurrent').bounding_box()['height'] <= h-bottom
-    button('menuButton').click()
-    button('setupPin').click()
-    pin = str(int.from_bytes(os.urandom(2), 'big') % 10000).zfill(4)
-    for _ in range(2):
-        button('pin').fill(pin)
-        button('pinAction').click()
-    button('menuButton').click()
-    button('lockPlayer').click()
-    expect(button('pinHelp')).to_contain_text('Same as PC')
-    button('pin').fill(str((int(pin)+1) % 10000).zfill(4))
-    button('pinAction').click()
-    expect(button('pinError')).to_contain_text('Incorrect')
-    expect(button('player')).to_be_hidden()
-    return pin
+    expect(page.locator('#pinPanel, #setupPin, #lockPlayer')).to_have_count(0)
+
+
+def check_upgrade(page):
+    # Simulate a cold start from a previously locked device. Preserve both audio keys.
+    page.evaluate("""async () => {
+        const db = await new Promise((resolve,reject) => {
+            const req = indexedDB.open('taliesin-v3-device',1);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+        await new Promise((resolve,reject)=>{
+            const tx = db.transaction('settings','readwrite');
+            tx.objectStore('settings').put({session:'expired'},'listening-pin');
+            tx.oncomplete=resolve;
+            tx.onabort=reject;
+        });
+        db.close();
+        sessionStorage.clear();
+    }""")
+    page.reload()
+    expect(page.locator('#seek')).to_be_enabled(timeout=30000)
+    expect(page.locator('#unlockPanel')).to_be_hidden()
+    expect(page.locator('#chapterTitle')).to_have_text('Chapter 2')
+    assert 30 <= page.locator('#audio').evaluate('a=>a.currentTime') <= 32
+    page.locator('#chaptersButton').click()
+    expect(page.locator('.chapter-row')).to_have_count(2)
+    expect(page.locator('#chapterList')).not_to_contain_text('Locked')
+    page.locator('#chapterDialog .close').click()
 
 
 def main():
@@ -147,8 +162,15 @@ def main():
                         page.locator('#chaptersButton').click()
                         page.locator('.chapter-row').nth(0).click()
                         expect(page.locator('#unlockPanel')).to_be_visible(timeout=30000)
-                        page.locator('#unlockCode').fill(code(legacy))
-                        page.locator('#unlockForm button[type=submit]').click()
+                        links = url + '#k=' + code(current) + ' ' + url + '#k=' + code(legacy)
+                        if page.locator('#pasteLinks').is_visible():
+                            page.evaluate('''links => Object.defineProperty(navigator, 'clipboard', {
+                                value: {readText: async () => links}, configurable: true
+                            })''', links)
+                            page.locator('#pasteLinks').click()
+                        else:
+                            page.locator('#listeningLinks').fill(links)
+                            page.locator('#unlockForm button[type=submit]').click()
                         expect(page.locator('#play')).to_be_enabled(timeout=30000)
                         expect(page.locator('#chapterTitle')).to_have_text('Chapter 1')
                         result[stage] = True
@@ -158,13 +180,11 @@ def main():
                         expect(page.locator('#chapterTitle')).to_have_text('Chapter 2')
                         expect(page.locator('#play')).to_be_enabled(timeout=30000)
                         result[stage] = True
-                        stage = 'portrait_restart_undo_and_pin'
-                        pin = check_portrait_player(page)
+                        stage = 'portrait_restart_undo'
+                        check_portrait_player(page)
                         result[stage] = True
-                        stage = 'unlock_saved_keys'
-                        page.locator('#pin').fill(pin)
-                        page.locator('#pinAction').click()
-                        expect(page.locator('#seek')).to_be_enabled(timeout=30000)
+                        stage = 'resume_without_prompt'
+                        check_upgrade(page)
                         result[stage] = True
                         stage = 'offline_save'
                         page.locator('#saveCurrent').click()

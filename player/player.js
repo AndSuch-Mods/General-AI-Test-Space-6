@@ -11,7 +11,6 @@
     index: 0,
     keys: {},
     key: null,
-    profile: null,
     loading: false,
     token: 0,
     current: null,
@@ -79,7 +78,7 @@
   }
 
   function screenFor(panel) {
-    for (const id of ['startup', 'player', 'unlockPanel', 'pinPanel']) $(id).hidden = id !== panel;
+    for (const id of ['startup', 'player', 'unlockPanel']) $(id).hidden = id !== panel;
     document.querySelector('main').classList.toggle('gated', panel !== 'player');
     $('heading').textContent = panel === 'player' ? 'Now playing' : 'Private listening';
     document.querySelector('.viewport').scrollTop = 0;
@@ -96,9 +95,9 @@
     $('saveAll').disabled = !state.key || state.saving || state.saved.size === state.tracks.length;
     $('clearOffline').disabled = state.saving;
     $('marksButton').disabled = !ok && !state.marks.length;
-    $('lockPlayer').disabled = !state.profile;
-    $('setupPin').textContent = state.profile ? 'Change listening PIN' : 'Set listening PIN';
-    $('coverage').textContent = state.tracks.filter(keyFor).length + ' of ' + state.tracks.length + ' tracks unlocked';
+    const available = state.tracks.filter(keyFor).length;
+    $('coverage').textContent = available + ' of ' + state.tracks.length + ' tracks available';
+    $('addLink').hidden = available === state.tracks.length;
     updatePlay();
   }
 
@@ -310,7 +309,7 @@
     await verify(t, raw);
     const chapterKey = keyFor(t);
     if (!chapterKey) {
-      throw new Error('This chapter needs its private listening link. Earlier recordings keep their earlier unlock code.');
+      throw new Error('This recording needs its original listening link.');
     }
     let plain;
     try {
@@ -320,7 +319,7 @@
         additionalData: encode(AAD + t.id)
       }, chapterKey, raw.slice(12));
     } catch {
-      throw new Error('This code does not unlock the chapter. Use the latest private listening link.');
+      throw new Error('Reopen the listening link for this recording.');
     }
     const blob = new Blob([plain], {
       type: 'audio/mpeg'
@@ -778,31 +777,42 @@
 
   function requestLink(t) {
     audio.pause();
-    $('unlockCode').value = '';
+    $('listeningLinks').value = '';
     $('unlockError').textContent = '';
-    $('linkTitle').textContent = t ? label(t) : state.key ? 'Add a private link' : 'Unlock Taliesin';
-    $('linkHelp').textContent = t ? 'This chapter uses a different recording key. Paste its private link to continue.' : state.key ?
-      'Your existing recordings will stay unlocked.' : 'Use your private link once on this device. Then you can use a four-digit PIN.';
+    $('linkTitle').textContent = t ? label(t) : state.key ? 'Add recordings' : 'Listen on this device';
+    $('linkHelp').textContent = t ? 'This recording isn’t on this device yet. You can paste its original listening link, or go back to the player.' : state.key ?
+      'Paste any missing listening links together. Your saved recordings will stay available.' :
+      'Open your saved listening link once. This device will remember your recordings.';
     $('backToPlayer').hidden = !state.key;
+    $('unlockForm').hidden = !!navigator.clipboard?.readText;
+    $('pasteLinks').hidden = !$('unlockForm').hidden;
     screenFor('unlockPanel');
   }
 
   function returnToPlayer() {
     state.pending = null;
-    $('unlockCode').value = '';
+    $('listeningLinks').value = '';
     screenFor('player');
     controlState();
     if (!state.current && !state.loading && !state.failed) load(state.index, false);
   }
+
   async function unlock(value) {
-    const restored = !!state.key && !state.pending && !$('startup').hidden;
-    const {
-      matched,
-      key,
-      preferred
-    } = await device.verifyLink(value.trim());
-    // Keep this assignment recognizable to the v5 release check.
-    state.keys[matched]=key;state.key=key;history.replaceState(null,'',location.pathname+location.search);
+    let preferred, error;
+    let accepted = 0;
+    const entries = device.parseLinks(value);
+    for (const [code, target] of entries) {
+      try {
+        const {matched, key} = await device.verifyLink(code);
+        // The original v5 release check recognizes this assignment.
+        state.keys[matched]=key;state.key=key;history.replaceState(null,'',location.pathname+location.search);
+        preferred ||= target;
+        accepted++;
+      } catch (e) {
+        error = e;
+      }
+    }
+    if (!accepted) throw error;
     incoming = '';
     let persisted = true;
     try {
@@ -810,106 +820,33 @@
     } catch {
       persisted = false;
     }
-    $('unlockCode').value = '';
+    $('listeningLinks').value = '';
     const pending = state.pending;
     const target = state.tracks.findIndex(t => t.id === preferred && keyFor(t));
-    if (pending && !keyFor(state.tracks[pending.index])) {
-      $('unlockError').textContent = 'Link added for other chapters. This one still needs its own link.';
-      return;
-    }
     const first = state.tracks.findIndex(keyFor);
     if (first === -1) {
+      state.key = null;
       requestLink();
-      $('backToPlayer').hidden = true;
-      $('unlockError').textContent = 'This link belongs to an earlier edition. Add a link for the current recording.';
+      $('unlockError').textContent = 'This link belongs to an earlier edition. Use a link for the current recording.';
+      return;
+    }
+    if (pending && !keyFor(state.tracks[pending.index])) {
+      $('unlockError').textContent = 'Other recordings added. This chapter still needs its own link.';
       return;
     }
     const index = pending?.index ?? (target >= 0 ? target : keyFor(track()) ? state.index : first);
-    if (persisted && !state.profile && !read('offered', false)) {
-      if (restored) {
-        state.index = index;
-        pinPanel('offer');
-        return;
-      }
-      // Fresh link users get the setup tip below. Don't interrupt their next offline launch.
-      save('offered', true);
-    }
     screenFor('player');
     controlState();
     load(index, pending?.autoplay || false, pending?.position);
-    if (!persisted) toast('Unlocked for this session. Keep your private link.');
-    else if (!state.profile) toast('Set a PIN under More options to lock this player.');
-    else if (!pending) toast('Private link added');
+    if (!persisted) toast('Saved for this session only. Keep your listening links.');
+    else if (error) toast('Some recordings were added. '+error.message);
+    else if (!pending) toast($('coverage').textContent);
   }
-  let pinMode, confirmPin = '';
 
-  function pinPanel(mode) {
-    pinMode = mode;
-    confirmPin = '';
-    const enter = mode === 'enter';
-    $('pinTitle').textContent = enter ? 'Welcome back' : state.profile ? 'Change listening PIN' : 'Set a listening PIN';
-    $('pinHelp').textContent = enter ? (state.profile.hint ? 'PIN hint · Same as PC' : 'Enter your four-digit PIN.') :
-      'Choose four digits to open the player on this device. Your place and private links stay saved.';
-    $('pinAction').textContent = enter ? 'Unlock' : 'Continue';
-    $('hintChoice').hidden = enter;
-    $('useHint').checked = state.profile?.hint ?? true;
-    $('skipPin').textContent = mode === 'offer' ? 'Maybe later' : 'Cancel';
-    $('skipPin').hidden = enter;
-    $('pinError').textContent = '';
-    $('pin').value = '';
-    screenFor('pinPanel');
-  }
-  $('pinForm').onsubmit = async e => {
-    e.preventDefault();
-    if ($('pinAction').disabled) return;
-    const pin = $('pin').value;
-    $('pin').value = '';
-    if (!/^\d{4}$/.test(pin)) return;
-    $('pinError').textContent = '';
-    if (pinMode !== 'enter' && !confirmPin) {
-      confirmPin = pin;
-      $('pinTitle').textContent = 'Confirm your PIN';
-      $('pinHelp').textContent = 'Enter the same four digits again.';
-      $('hintChoice').hidden = true;
-      $('pinAction').textContent = 'Save PIN';
-      $('pin').focus();
-      return;
-    }
-    if (pinMode !== 'enter' && confirmPin !== pin) {
-      pinPanel(pinMode);
-      $('pinError').textContent = 'Those PINs didn’t match. Try again.';
-      $('pin').focus();
-      return;
-    }
-    $('pin').blur();
-    $('pinAction').disabled = $('skipPin').disabled = true;
+  async function forget() {
+    if (!confirm('Forget access on this device? You’ll need the original listening links again.')) return;
     try {
-      if (pinMode === 'enter') {
-        await device.checkPin(pin);
-        await restore();
-      } else {
-        if (!Object.keys(await device.keys()).length) throw Error('Save a private link on this device first.');
-        state.profile = await device.setPin(pin, $('useHint').checked);
-        confirmPin = '';
-        returnToPlayer();
-        toast('PIN saved on this device');
-      }
-    } catch (err) {
-      $('pinError').textContent = err.message || 'Could not access device storage.';
-    } finally {
-      $('pinAction').disabled = $('skipPin').disabled = false;
-    }
-  };
-  $('skipPin').onclick = () => {
-    confirmPin = $('pin').value = '';
-    save('offered', true);
-    returnToPlayer();
-  };
-  async function leave(forget) {
-    if (forget && !confirm('Remove the saved links and PIN from this device? You’ll need your private links again.')) return;
-    try {
-      if (forget) await device.forget();
-      else await device.lock();
+      await device.forget();
     } catch (e) {
       $('downloadStatus').textContent = 'Could not update device access. ' + e.message;
       return;
@@ -930,13 +867,10 @@
     if (navigator.mediaSession) navigator.mediaSession.metadata = null;
     clearLink();
     $('menuDialog').close();
-    if (forget) {
-      state.profile = null;
-      save('offered', false);
-      requestLink();
-    } else pinPanel('enter');
+    requestLink();
     controlState();
   }
+
   async function restore() {
     state.keys = await device.keys();
     state.key = Object.values(state.keys)[0] || null;
@@ -945,21 +879,25 @@
     if (new URLSearchParams(incoming.slice(1)).has('k')) {
       try {
         await unlock(incoming);
+        return;
       } catch (e) {
-        requestLink();
-        $('unlockError').textContent = e.message;
+        if (first < 0) {
+          requestLink();
+          $('unlockError').textContent = e.message;
+          return;
+        }
+        toast(e.message);
       }
-      return;
     }
+    clearLink();
     if (first < 0) {
       state.key = null;
       requestLink();
       return;
     }
-    if (!state.profile && (!read('offered', false) || incoming === '#setup')) pinPanel('offer');
-    else returnToPlayer();
-    clearLink();
+    returnToPlayer();
   }
+
   async function init() {
     screenFor('startup');
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {
@@ -992,9 +930,8 @@
       $('librarySummary').textContent = state.tracks.length + ' tracks · ' + hours(state.total) + ' · ' + bytes(catalog.total_bytes);
       $('encodingNote').textContent = catalog.encoding_note || 'Stereo MP3';
       await scanCache();
-      state.profile = await device.profile();
-      if (device.locked(state.profile)) pinPanel('enter');
-      else await restore();
+      await restore();
+      device.cleanUp().catch(() => toast('Could not clear an old device preference.'));
     } catch (e) {
       $('startMessage').textContent = e.message || 'Could not open the player. Check the connection and device storage.';
       $('reload').hidden = false;
@@ -1074,32 +1011,45 @@
     if (e.target === d) d.close();
   });
   document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => chapters(b.dataset.part));
-  $('unlockForm').onsubmit = async e => {
-    e.preventDefault();
-    const button = e.submitter || $('unlockForm').querySelector('button');
-    if (button.disabled) return;
-    button.disabled = $('backToPlayer').disabled = true;
+  async function addRecordings(fromClipboard) {
+    const controls = [$('pasteLinks'), $('unlockForm').querySelector('button'), $('backToPlayer')];
+    if (controls[0].disabled) return;
+    for (const b of controls) b.disabled = true;
     $('unlockError').textContent = '';
     try {
-      await unlock($('unlockCode').value);
+      const links = fromClipboard ? await navigator.clipboard.readText() : $('listeningLinks').value;
+      await unlock(links);
     } catch (error) {
-      $('unlockError').textContent = error.message;
+      $('unlockError').textContent = error.name === 'NotAllowedError' ?
+        'Paste the links below instead.' : error.message;
+      $('unlockForm').hidden = false;
+      $('pasteLinks').hidden = true;
     } finally {
-      button.disabled = $('backToPlayer').disabled = false;
+      for (const b of controls) b.disabled = false;
     }
+  }
+  $('pasteLinks').onclick = () => addRecordings(true);
+  $('unlockForm').onsubmit = e => {
+    e.preventDefault();
+    addRecordings(false);
   };
+  window.addEventListener('hashchange', async () => {
+    if (!location.hash.includes('k=') || !state.catalog) return;
+    const link = location.hash;
+    clearLink();
+    try {
+      await unlock(link);
+    } catch (e) {
+      if (!$('unlockPanel').hidden) $('unlockError').textContent = e.message;
+      else toast(e.message);
+    }
+  });
   $('addLink').onclick = () => {
     $('menuDialog').close();
     requestLink();
   };
   $('backToPlayer').onclick = returnToPlayer;
-  $('setupPin').onclick = () => {
-    audio.pause();
-    $('menuDialog').close();
-    pinPanel('set');
-  };
-  $('lockPlayer').onclick = () => leave(false);
-  $('forget').onclick = () => leave(true);
+  $('forget').onclick = forget;
   $('saveCurrent').onclick = () => state.saved.has(track().id) ? show('menuDialog') : saveOffline(false);
   $('saveAll').onclick = () => saveOffline(true);
   $('cancelSave').onclick = () => state.cancel?.abort();

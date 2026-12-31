@@ -1,12 +1,12 @@
 'use strict';
 
-const SHELL = 'taliesin-shell-portrait1';
+const SHELL = 'taliesin-shell-listen2';
 const ROOT = new URL('./',self.location.href);
 const url = path => new URL(path,ROOT).href;
 const index = url('index.html');
 const data = ['catalog.json','vault.json','vault-v5.json','vault-v6.json','vault-archive.json'].map(url);
 const shell = [
-  'index.html','styles.css?v=portrait1','player.js?v=portrait1','access.js?v=portrait1',
+  'index.html','styles.css?v=listen2','player.js?v=listen2','access.js?v=listen2',
   'manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','cover.webp'
 ].map(url);
 
