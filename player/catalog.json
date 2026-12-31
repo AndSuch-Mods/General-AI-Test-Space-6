@@ -6,9 +6,9 @@
   "complete": true,
   "expected_tracks": 49,
   "published_tracks": 49,
-  "total_duration": 62338.455508,
-  "total_bytes": 748080381,
-  "encoding_note": "96 kbps stereo MP3 encoded from native 22,050 Hz chapter mixes. Encrypted transport pieces reassemble byte-for-byte before playback.",
+  "total_duration": 62357.006692,
+  "total_bytes": 748303072,
+  "encoding_note": "96 kbps stereo MP3. The new opening uses a 48 kHz master. Chapters 1–48 use 22,050 Hz masters. Encrypted pieces reassemble before playback.",
   "tracks": [
     {
       "id": "b0-c00",
@@ -17,33 +17,44 @@
       "chapter": 0,
       "part": "Opening",
       "title": "Title and opening verse",
-      "duration": 46.680816,
-      "bytes": 560556,
-      "sha256": "d9191e18ff2771eaca7854cbd4bdff8e024c8ec4eea8400bcd78fc75001bb893",
+      "duration": 65.232,
+      "bytes": 783247,
+      "sha256": "4a2ff2f3ba59ca6a2057e781663a337eb9df4049bcf17564d77a8fa11961912b",
       "chunks": [
         {
-          "src": "audio-v2/b0-c00-d9191e18ff2771ea/0000.bin",
-          "bytes": 560556,
-          "sha256": "d9191e18ff2771eaca7854cbd4bdff8e024c8ec4eea8400bcd78fc75001bb893"
+          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0000.bin",
+          "bytes": 196608,
+          "sha256": "87583fa7eba8548cee07055b171659435015415b93d507ce4211beaa1a63479f"
+        },
+        {
+          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0001.bin",
+          "bytes": 196608,
+          "sha256": "b2412d3e288dc9159411cbac00845a4c298c595a138a3487c80f619b87438ca7"
+        },
+        {
+          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0002.bin",
+          "bytes": 196608,
+          "sha256": "4e9348da59c9d63d6423e9f48f424a6ebc15604012a813d65873741bc1a2b18e"
+        },
+        {
+          "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/0003.bin",
+          "bytes": 193423,
+          "sha256": "a36bfaafeef0381a95f14c0a57a90a1bfdb406e2b28f7b4e827cb1fcf71cf1eb"
         }
       ],
-      "segments": 15,
-      "sample_rate": 22050,
+      "segments": 6,
+      "sample_rate": 48000,
       "bit_rate": 96000,
       "channels": 2,
+      "key_id": "private-archive-v1",
       "verified": true,
-      "mp3_sha256": "2262b5c9f3b638d3302f42b3e112af2175200164298ae5877d414f27fbffe578",
+      "mp3_sha256": "5c6a36ad339552eba90bed7d37b1635023060a0fdfecb62bc9b9384fd7e85cca",
       "full_decode_pass": true,
       "reassembly_byte_exact": true,
-      "sound_events": 0,
-      "ambience_intervals": 0,
-      "origin": "preserved_player",
-      "preserved_from_commit": "673e7c0a2f012e176f7ac3226b1c0e76bbc3d09f",
-      "cipher_readback_pass": true,
-      "source_segment_count_matches": true,
-      "decode_verification_origin": "existing published record",
-      "native_master_status": "not required to preserve existing MP3",
-      "src": "audio-v2/b0-c00-d9191e18ff2771ea/joined.bin"
+      "sound_events": 7,
+      "ambience_intervals": 1,
+      "origin": "theatrical-2026-12",
+      "src": "audio-v2/b0-c00-4a2ff2f3ba59ca6a/joined.bin"
     },
     {
       "id": "b1-c01",
